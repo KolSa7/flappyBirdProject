@@ -19,11 +19,12 @@ namespace flappyBirdProject
 
         DispatcherTimer timer;
         Random rnd = new Random();
-        int difficulty = -10;
+        int difficulty = -1;//befolyasolja az ugras merteket, a jatek sebesseget
         double speed = 1;
-        int gap = 50;
-        int tickCount = 0;
-        int score = 0;
+        int passedColumns = 0;
+        bool rain=false;
+        int raintime=0;
+        int fogTime = 0;
         public MainWindow()
         {
             InitializeComponent();
@@ -31,10 +32,9 @@ namespace flappyBirdProject
             timer.Interval = TimeSpan.FromMilliseconds(20);
             timer.Tick += timer_Tick;
             timer.Start();
-            gap = difficulty * (-5);
-            
-                //GenerateObstackles();
-            
+            GenerateRainParticles();
+            raintime = 2; //demo jelleggel ennyi, amugy rnd.Next(10, 20);
+            fogTime = 4; 
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -44,20 +44,75 @@ namespace flappyBirdProject
 
         private void timer_Tick(object? sender, EventArgs e)
         {
-
+            if (passedColumns >= raintime&&!rain)
+            {
+                rain = true;
+                game.Background = new SolidColorBrush(Colors.DarkGray);
+                ShowRain();
+            }
+            else if(passedColumns >= raintime + 10&&rain)
+            {
+                rain = false;
+                raintime = passedColumns +rnd.Next(10, 20);
+                removeRain();
+            }
             MoveObstackles();
+            MovePlayer();
+            CheckCollisions();
+        }
+
+        private void ShowRain()
+        {
+            foreach (var obj in game.Children.OfType<Rectangle>().Where(r => r.Tag?.ToString() == "raindrop"))
+            {
+                obj.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void removeRain()
+        {
+            foreach(var obj in game.Children.OfType<Rectangle>().Where(r => r.Tag?.ToString() == "raindrop"))
+            {
+                obj.Visibility=Visibility.Hidden;
+            }
+            game.Background = new SolidColorBrush(Colors.Cyan);
+        }
+
+        private void GenerateRainParticles()
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                Rectangle rainDrop = new Rectangle
+                {
+                    Width = 2,
+                    Height = 10,
+                    Opacity = 0.5,
+                    Fill = new SolidColorBrush(Colors.Blue),
+                    Tag = "raindrop",
+                    Visibility = Visibility.Hidden
+
+                };
+
+                Canvas.SetLeft(rainDrop, rnd.Next(0, 800));
+                Canvas.SetTop(rainDrop, rnd.Next(-500, 0));
+                game.Children.Add(rainDrop);
+            }
+        }
+
+        private void MovePlayer()
+        {
             double currentPos = Canvas.GetTop(player);
-            
-            if (currentPos<0)
+
+            if (currentPos < 0)
             {
                 speed = 0;
                 Canvas.SetTop(player, 0);
 
             }
-            else if (currentPos>=475&&speed!=difficulty)
+            else if (currentPos >= 440 && speed != difficulty * 10)
             {
                 speed = 0;
-                Canvas.SetTop(player, 475);
+                Canvas.SetTop(player, 440);
             }
             else
             {
@@ -67,86 +122,75 @@ namespace flappyBirdProject
                 }
                 Canvas.SetTop(player, currentPos + speed);
             }
-            
-            tickCount++;
         }
-        /*private void CheckCollisions() 
+        private void CheckCollisions() 
         { 
-            double playerY=Canvas.GetTop(player);
-            double playerX=Canvas.GetLeft(player);
-            foreach (var obstacle in obstacles)
-          
-                double gapX = Canvas.GetLeft(obstacle);
-                double[] gapY=[0, 0];//gap teteje, alja
-                foreach (Rectangle block in obstacle.Children)
+            foreach (var obstacle in game.Children.OfType<Rectangle>())
+            {
+                if (obstacle.Tag.ToString() == "pipe")
                 {
-                    gapY = [];
-                }
-                //if ()
-                {
-                    
-
-
+                    Rect pipeCollision = new Rect(Canvas.GetLeft(obstacle), Canvas.GetTop(obstacle), obstacle.Width, obstacle.Height);
+                    Rect playerCollision = new Rect(Canvas.GetLeft(player), Canvas.GetTop(player), player.Width, player.Height);
+                
+                    if (pipeCollision.IntersectsWith(playerCollision))
+                    {
+                        timer.Stop();
+                        MessageBox.Show("Game Over! Your score: " + passedColumns.ToString());
+                    }
                 }
             }
-        }*/
+        }
         private void MoveObstackles() 
         {
+            int objCounter = 0;
+            double lastPos = 0;
             foreach (Rectangle obj in game.Children.OfType<Rectangle>())
             {
-                double objPos = Canvas.GetLeft(obj);
-                Canvas.SetLeft(obj, objPos + difficulty / 2);
-                if ( objPos < 0)
-                {
-                    Canvas.SetLeft(obj,800);
-
+                if (obj.Tag.ToString() == "pipe")
+                { 
+                    double objPos = Canvas.GetLeft(obj);
+                    Canvas.SetLeft(obj, objPos +difficulty*5 );
+                    if ( objPos < -200)
+                    {
+                        Canvas.SetLeft(obj,800);
+                        if (objCounter % 2 == 0)
+                        {
+                            lastPos= rnd.Next(-100, 100)-200;
+                            Canvas.SetTop(obj,lastPos);
+                        }
+                        else
+                        {
+                            Canvas.SetTop(obj,lastPos+500);
+                        }
+                    }
+                    if (objPos == 50&&objCounter%2==0)
+                    {
+                        passedColumns++;
+                    }
+                    objCounter++;
                 }
-                if (objPos == 50)
+                else if(obj.Tag.ToString() == "raindrop")
                 {
-                    score++;
-                    MessageBox.Show(score.ToString());
+                    double objPos = Canvas.GetTop(obj);
+                    Canvas.GetLeft(obj);
+                    if (objPos > 500)
+                    {
+                        Canvas.SetTop(obj, 0);
+                        Canvas.SetLeft(obj, rnd.Next(0, 800));
+                    }
+                    else
+                    {
+                        Canvas.SetTop(obj, objPos + 5);
+                    }
                 }
 
             }
         }
-       /* private void GenerateObstackles()
-        {
-            for (int i = 0; i < 5; i++) 
-            {
-                int gapLocation = rnd.Next(100,400);
-                Rectangle top=new Rectangle
-                {
-                    Height = 500-gapLocation-50,
-                    Width = 50,
-                    Fill = new SolidColorBrush(Color.FromRgb(0, 255, 39)),
-                    Tag = "Top"
-                };
-                game.Children.Add(top);
-                Canvas.SetTop(top, 0);
-                Canvas.SetLeft(top, 800-(i*250));
-
-                Rectangle bottom=new Rectangle
-                {
-                    Height = gapLocation-50,
-                    Width = 50,
-                    Fill = new SolidColorBrush(Color.FromRgb(0, 255, 39)),
-                    Tag = "Bottom"
-                };
-                game.Children.Add(bottom);
-                Canvas.SetBottom(bottom, 0);
-                Canvas.SetLeft(bottom, 800-(i*250));
-
-
-            }                
-            
-
-        }*/
-
         private void OnKeyDownHandler(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Space)
+            if (e.Key == Key.Space || e.Key == Key.Up)
             {
-                speed = difficulty;
+                speed =rain? 6/difficulty: 10/difficulty;
             }
         }
     }
