@@ -9,7 +9,12 @@
         Focusable="True" Loaded="Window_Loaded"
         PreviewKeyDown="OnKeyDownHandler">
     <Grid Background="#FF00EAFB">
-        <Canvas x:Name="game" Width="800">
+        <Grid x:Name="MainMenu">
+            <TextBlock Name="Title" Text="FlappyBird" FontFamily="Comic Sans MS" FontWeight="Bold" FontSize="100" TextAlignment="Center"></TextBlock>
+            <Button x:Name="StartButton" Content="Start" Width="100" Height="50" Click="StartButton_Click"></Button>
+
+        </Grid>
+        <Canvas x:Name="game" Width="800" Panel.ZIndex="-1">
             <Button x:Name="player" Canvas.Left="50" Canvas.Top="250" Width="50" Height="25">bird</Button>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
@@ -21,6 +26,9 @@
             <Rectangle Height="400" Tag="pipe" Canvas.Left="550" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="350" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="350" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Image Panel.ZIndex="-2" Source="/flappyBirdProject;component/Assets/cloud.png" Height="162" Width="288" Canvas.Left="800"></Image>
+            <Image Panel.ZIndex="-2" Source="/flappyBirdProject;component/Assets/cloud.png" Height="207" Width="368" Canvas.Left="944" Canvas.Top="200"></Image>
+            <Image Panel.ZIndex="-2" Source="/flappyBirdProject;component/Assets/cloud.png" Height="164" Width="321" Canvas.Left="1175" Canvas.Top="98"/>
         </Canvas>
     </Grid>
 </Window>

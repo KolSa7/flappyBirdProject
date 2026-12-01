@@ -18,6 +18,7 @@ namespace flappyBirdProject
         //oszlop osztaly
 
         DispatcherTimer timer;
+        DispatcherTimer clouds;
         Random rnd = new Random();
         int difficulty = -1;//befolyasolja az ugras merteket, a jatek sebesseget
         double speed = 1;
@@ -28,13 +29,43 @@ namespace flappyBirdProject
         public MainWindow()
         {
             InitializeComponent();
+            clouds=new DispatcherTimer();
+            clouds.Interval = TimeSpan.FromMilliseconds(20);
+            clouds.Tick += clouds_tick;
+            clouds.Start();
+        }
+
+        private void clouds_tick(object? sender, EventArgs e)
+        {
+            foreach (Image img in game.Children.OfType<Image>())
+            {
+
+                double objPos = Canvas.GetLeft(img);
+                Canvas.GetTop(img);
+                if (objPos < 0)
+                {
+                    //MessageBox.Show("a");
+                    Canvas.SetLeft(img, 800);
+                    Canvas.SetTop(img, rnd.Next(0, 200));
+                }
+                else
+                {
+                    //MessageBox.Show(objPos.ToString());
+                    Canvas.SetLeft(img, objPos - rnd.Next(1, 5));
+                }
+            }
+        }
+
+        private void Init()
+        {
+            MainMenu.Visibility = Visibility.Hidden;
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromMilliseconds(20);
             timer.Tick += timer_Tick;
             timer.Start();
             GenerateRainParticles();
             raintime = 2; //demo jelleggel ennyi, amugy rnd.Next(10, 20);
-            fogTime = 4; 
+            fogTime = 4;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -169,7 +200,7 @@ namespace flappyBirdProject
                     }
                     objCounter++;
                 }
-                else if(obj.Tag.ToString() == "raindrop")
+                else if(obj.Tag.ToString() == "raindrop"&&rain)
                 {
                     double objPos = Canvas.GetTop(obj);
                     Canvas.GetLeft(obj);
@@ -185,6 +216,7 @@ namespace flappyBirdProject
                 }
 
             }
+            
         }
         private void OnKeyDownHandler(object sender, KeyEventArgs e)
         {
@@ -192,6 +224,15 @@ namespace flappyBirdProject
             {
                 speed =rain? 6/difficulty: 10/difficulty;
             }
+            if (e.Key == Key.Enter)
+            {
+                System.Environment.Exit(0);
+            }
+        }
+
+        private void StartButton_Click(object sender, RoutedEventArgs e)
+        {
+            Init();
         }
     }
 }
