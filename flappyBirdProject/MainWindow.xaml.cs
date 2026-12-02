@@ -43,17 +43,19 @@ namespace flappyBirdProject
         {
             foreach (Image img in game.Children.OfType<Image>())
             {
-
-                double objPos = Canvas.GetLeft(img);
-                Canvas.GetTop(img);
-                if (objPos < -300)
-                {
-                    Canvas.SetLeft(img, 800);
-                    Canvas.SetTop(img, rnd.Next(0, 200));
-                }
-                else
-                {
-                    Canvas.SetLeft(img, objPos - 3);
+                if (img.Name == null) 
+                { 
+                    double objPos = Canvas.GetLeft(img);
+                    Canvas.GetTop(img);
+                    if (objPos < -300)
+                    {
+                        Canvas.SetLeft(img, 800);
+                        Canvas.SetTop(img, rnd.Next(0, 200));
+                    }
+                    else
+                    {
+                        Canvas.SetLeft(img, objPos - 3);
+                    }
                 }
             }
         }
@@ -69,7 +71,7 @@ namespace flappyBirdProject
                     double objlocation = Canvas.GetLeft(obj);
                     if (isRestart) 
                     { 
-                        Canvas.SetLeft(obj, objlocation + 350); 
+                        Canvas.SetLeft(obj, objlocation + 450); 
                     }
                     if (objCounter % 2 == 0)
                     {
