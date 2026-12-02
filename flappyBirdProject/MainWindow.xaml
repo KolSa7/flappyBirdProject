@@ -15,6 +15,7 @@
 
         </Grid>
         <Canvas x:Name="game" Width="800" Panel.ZIndex="-1">
+            <Rectangle x:Name="Fog" Tag="fog"  Width="800" Height="486" Fill="Gray" Panel.ZIndex="1" Opacity="0.9" Visibility="Hidden"></Rectangle>
             <Button x:Name="player" Canvas.Left="50" Canvas.Top="250" Width="50" Height="25">bird</Button>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>

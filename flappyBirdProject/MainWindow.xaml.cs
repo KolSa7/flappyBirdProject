@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using System.Reflection.Metadata.Ecma335;
+using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -18,55 +20,90 @@ namespace flappyBirdProject
         //oszlop osztaly
 
         DispatcherTimer timer;
-        DispatcherTimer clouds;
         Random rnd = new Random();
-        int difficulty = -1;//befolyasolja az ugras merteket, a jatek sebesseget
-        double speed = 1;
-        int passedColumns = 0;
+        int difficulty = -1;//ha implementelem, a jatek sebesseget fogja impactelni
+        double speed;
+        int passedColumns;
+        int raintime;
+        int fogTime;
+        bool isFog = false;
+        bool noClip = false;
         bool rain=false;
-        int raintime=0;
-        int fogTime = 0;
+        double lastPos = 0;
         public MainWindow()
         {
             InitializeComponent();
-            clouds=new DispatcherTimer();
-            clouds.Interval = TimeSpan.FromMilliseconds(20);
-            clouds.Tick += clouds_tick;
-            clouds.Start();
+            GenerateRainParticles();
+            timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromMilliseconds(20);
+            timer.Tick += timer_Tick;
         }
 
-        private void clouds_tick(object? sender, EventArgs e)
+        private void MoveClouds()
         {
             foreach (Image img in game.Children.OfType<Image>())
             {
 
                 double objPos = Canvas.GetLeft(img);
                 Canvas.GetTop(img);
-                if (objPos < 0)
+                if (objPos < -300)
                 {
-                    //MessageBox.Show("a");
                     Canvas.SetLeft(img, 800);
                     Canvas.SetTop(img, rnd.Next(0, 200));
                 }
                 else
                 {
-                    //MessageBox.Show(objPos.ToString());
-                    Canvas.SetLeft(img, objPos - rnd.Next(1, 5));
+                    Canvas.SetLeft(img, objPos - 3);
                 }
             }
         }
 
-        private void Init()
+        private void Init(bool isRestart=false)
         {
+            int objCounter = 0;
+            double lastPos = 0;
+            foreach (Rectangle obj in game.Children.OfType<Rectangle>())
+            {
+                if (obj.Tag.ToString() == "pipe")
+                {
+                    double objlocation = Canvas.GetLeft(obj);
+                    if (isRestart) 
+                    { 
+                        Canvas.SetLeft(obj, objlocation + 350); 
+                    }
+                    if (objCounter % 2 == 0)
+                    {
+                        lastPos = rnd.Next(-100, 100) - 200;
+                        Canvas.SetTop(obj, lastPos);
+                    }
+                    else
+                    {
+                        Canvas.SetTop(obj, lastPos + 500);
+                    }
+                    objCounter++;
+                }
+            }
+            if (isRestart)
+            {
+                Canvas.SetTop(player, 250);
+                removeRain();
+                Fog.Visibility = Visibility.Hidden;
+            }
+            else
+            {
             MainMenu.Visibility = Visibility.Hidden;
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromMilliseconds(20);
-            timer.Tick += timer_Tick;
+            }
             timer.Start();
-            GenerateRainParticles();
             raintime = 2; //demo jelleggel ennyi, amugy rnd.Next(10, 20);
             fogTime = 4;
+            speed = 1;
+            passedColumns = 0;
+            isFog = false;
+            noClip = false;
+            rain = false;
         }
+
+        
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
@@ -75,21 +112,41 @@ namespace flappyBirdProject
 
         private void timer_Tick(object? sender, EventArgs e)
         {
-            if (passedColumns >= raintime&&!rain)
+            if (passedColumns >= raintime && !rain)
             {
                 rain = true;
                 game.Background = new SolidColorBrush(Colors.DarkGray);
                 ShowRain();
             }
-            else if(passedColumns >= raintime + 10&&rain)
+            else if (passedColumns >= raintime + 10 && rain)
             {
                 rain = false;
-                raintime = passedColumns +rnd.Next(10, 20);
+                raintime = passedColumns + rnd.Next(10, 20);
                 removeRain();
             }
+            else if (passedColumns >= fogTime && !isFog)
+            {
+                Fog.Visibility = Visibility.Visible;
+                isFog = true;
+            }
+            else if (passedColumns >= fogTime + 10 && isFog)
+            {
+                Fog.Visibility = Visibility.Hidden;
+                fogTime = passedColumns + rnd.Next(10, 20);
+                isFog = false;
+            }
+            else if(!rain && !isFog) 
+            {
+                game.Background = new SolidColorBrush(Colors.Cyan);
+            }
+
+            MoveClouds();
             MoveObstackles();
             MovePlayer();
-            CheckCollisions();
+            if (!noClip)
+            {
+                CheckCollisions();
+            }
         }
 
         private void ShowRain()
@@ -106,7 +163,7 @@ namespace flappyBirdProject
             {
                 obj.Visibility=Visibility.Hidden;
             }
-            game.Background = new SolidColorBrush(Colors.Cyan);
+            
         }
 
         private void GenerateRainParticles()
@@ -117,13 +174,12 @@ namespace flappyBirdProject
                 {
                     Width = 2,
                     Height = 10,
-                    Opacity = 0.5,
                     Fill = new SolidColorBrush(Colors.Blue),
                     Tag = "raindrop",
                     Visibility = Visibility.Hidden
-
+                    
                 };
-
+                Canvas.SetZIndex(rainDrop, rnd.Next(0,2));
                 Canvas.SetLeft(rainDrop, rnd.Next(0, 800));
                 Canvas.SetTop(rainDrop, rnd.Next(-500, 0));
                 game.Children.Add(rainDrop);
@@ -165,10 +221,23 @@ namespace flappyBirdProject
                 
                     if (pipeCollision.IntersectsWith(playerCollision))
                     {
-                        timer.Stop();
-                        MessageBox.Show("Game Over! Your score: " + passedColumns.ToString());
+                        gameOver();
                     }
                 }
+            }
+        }
+        private void gameOver()
+        {
+            timer.Stop();
+            var result = MessageBox.Show("Game Over! Your score: " + passedColumns.ToString(), "Game over", MessageBoxButton.RetryCancel);
+            switch (result)
+            {
+                case MessageBoxResult.Retry:
+                    Init(true);
+                    break;
+                case MessageBoxResult.Cancel:
+                    System.Environment.Exit(0);
+                    break;
             }
         }
         private void MoveObstackles() 
@@ -178,23 +247,23 @@ namespace flappyBirdProject
             foreach (Rectangle obj in game.Children.OfType<Rectangle>())
             {
                 if (obj.Tag.ToString() == "pipe")
-                { 
+                {
                     double objPos = Canvas.GetLeft(obj);
-                    Canvas.SetLeft(obj, objPos +difficulty*5 );
-                    if ( objPos < -200)
+                    Canvas.SetLeft(obj, objPos + difficulty * 5);
+                    if (objPos < -200)
                     {
-                        Canvas.SetLeft(obj,800);
+                        Canvas.SetLeft(obj, 800);
                         if (objCounter % 2 == 0)
                         {
-                            lastPos= rnd.Next(-100, 100)-200;
-                            Canvas.SetTop(obj,lastPos);
+                            lastPos = rnd.Next(-100, 100) - 200;
+                            Canvas.SetTop(obj, lastPos);
                         }
                         else
                         {
-                            Canvas.SetTop(obj,lastPos+500);
+                            Canvas.SetTop(obj, lastPos + 500);
                         }
                     }
-                    if (objPos == 50&&objCounter%2==0)
+                    if (objPos == 50 && objCounter % 2 == 0)
                     {
                         passedColumns++;
                     }
@@ -226,7 +295,11 @@ namespace flappyBirdProject
             }
             if (e.Key == Key.Enter)
             {
-                System.Environment.Exit(0);
+                gameOver();
+            }
+            if (e.Key == Key.Escape)
+            {
+                noClip=true;
             }
         }
 
