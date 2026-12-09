@@ -5,13 +5,36 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:flappyBirdProject"
         mc:Ignorable="d"
-        Title="MainWindow" Height="550" Width="800"
+        Title="MainWindow" Height="500" Width="800"
         Focusable="True" Loaded="Window_Loaded"
         PreviewKeyDown="OnKeyDownHandler">
     <Grid Background="#FF00EAFB">
-        <Canvas x:Name="game" Width="800" >
+        <Grid x:Name="MainMenu">
+            <TextBlock Name="Title" Text="FlappyBird" FontFamily="Comic Sans MS" FontWeight="Bold" FontSize="100" TextAlignment="Center"></TextBlock>
+            <Button x:Name="StartButton" Content="Start" Width="100" Height="50" Click="StartButton_Click"></Button>
 
-            <Button x:Name="player" Canvas.Left="50" Canvas.Top="250" Width="50" Height="25">bird</Button>
+        </Grid>
+        <TextBlock x:Name="ScoreText" Text="Score: 0" FontFamily="Comic Sans MS" FontWeight="Bold" FontSize="20" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Hidden"></TextBlock>
+        <Canvas x:Name="game" Width="800" Panel.ZIndex="-1">
+            <Rectangle x:Name="Fog" Tag="fog"  Width="800" Height="486" Fill="Gray" Panel.ZIndex="1" Opacity="0.9" Visibility="Hidden"></Rectangle>
+            <Image x:Name="player" Source="/flappyBirdProject;component/Assets/player.png" Width="50" Height="25" Canvas.Left="50" Canvas.Top="250"></Image>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="1150" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="950" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="950" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="750" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="750" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="550" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="550" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="350" Canvas.Top="-200" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Rectangle Height="400" Tag="pipe" Canvas.Left="350" Canvas.Top="300" Fill="Lime" Stroke="Black" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="162" Width="288" Canvas.Left="800"></Image>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="207" Width="368" Canvas.Left="944" Canvas.Top="200"></Image>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="164" Width="321" Canvas.Left="46" Canvas.Top="36"/>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="207" Width="368" Canvas.Left="105" Canvas.Top="243" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="207" Width="368" Canvas.Left="826" Canvas.Top="279" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="207" Width="368" Canvas.Left="1122" Canvas.Top="-23" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <Image Panel.ZIndex="-2" Source="/Assets/cloud.png" Height="207" Width="368" Canvas.Left="536" Canvas.Top="139" HorizontalAlignment="Left" VerticalAlignment="Top"/>
         </Canvas>
     </Grid>
 </Window>
