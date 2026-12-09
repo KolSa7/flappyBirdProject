@@ -29,7 +29,6 @@ namespace flappyBirdProject
         bool isFog = false;
         bool noClip = false;
         bool rain=false;
-        double lastPos = 0;
         public MainWindow()
         {
             InitializeComponent();
@@ -43,7 +42,7 @@ namespace flappyBirdProject
         {
             foreach (Image img in game.Children.OfType<Image>())
             {
-                if (img.Name == null) 
+                if (img.Name != "player") 
                 { 
                     double objPos = Canvas.GetLeft(img);
                     Canvas.GetTop(img);
@@ -100,6 +99,8 @@ namespace flappyBirdProject
             fogTime = 4;
             speed = 1;
             passedColumns = 0;
+            ScoreText.Visibility = Visibility.Visible;
+            ScoreText.Text = "Score: 0";
             isFog = false;
             noClip = false;
             rain = false;
@@ -149,6 +150,7 @@ namespace flappyBirdProject
             {
                 CheckCollisions();
             }
+            ScoreText.Text = "Score: " + passedColumns;
         }
 
         private void ShowRain()
@@ -198,7 +200,7 @@ namespace flappyBirdProject
                 Canvas.SetTop(player, 0);
 
             }
-            else if (currentPos >= 440 && speed != difficulty * 10)
+            else if ((currentPos > 440 && speed != 10) || (rain && speed != 5 && currentPos > 440))
             {
                 speed = 0;
                 Canvas.SetTop(player, 440);
@@ -219,7 +221,7 @@ namespace flappyBirdProject
                 if (obstacle.Tag.ToString() == "pipe")
                 {
                     Rect pipeCollision = new Rect(Canvas.GetLeft(obstacle), Canvas.GetTop(obstacle), obstacle.Width, obstacle.Height);
-                    Rect playerCollision = new Rect(Canvas.GetLeft(player), Canvas.GetTop(player), player.Width, player.Height);
+                    Rect playerCollision = new Rect(Canvas.GetLeft(player)+5, Canvas.GetTop(player)+5, player.Width-10, player.Height-10);
                 
                     if (pipeCollision.IntersectsWith(playerCollision))
                     {
